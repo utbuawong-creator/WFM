@@ -107,7 +107,7 @@ html,body{min-height:100%;font-family:'Sarabun',sans-serif;background:var(--bg);
     <div class="card">
       <div class="ch"><div class="cb"></div><div class="ct">ข้อมูลการเข้างาน</div></div>
       <label class="L">👤 ชื่อ-นามสกุล</label>
-      <select class="inp" id="fn">
+      <select class="inp" id="fn" onchange="tmChg()">
         <option value="">— เลือกชื่อ —</option>
         <option>โพธิยา มหาชัย</option><option>จักรพงษ์ บัวประทะ</option><option>เอกรินทร์ โสภา</option>
         <option>วัชริศ ปินใจ</option><option>อัมพวัฒน์ พัชรพัฒนชัย</option><option>เมธาศิษฎ์ เศรษฐจ์วุฒิภัทร</option>
@@ -124,18 +124,19 @@ html,body{min-height:100%;font-family:'Sarabun',sans-serif;background:var(--bg);
         <option>นพดนัย อมรวิโรจน์รัตน์</option><option>มานิตย์ ทิวาประดับดาว</option><option>อภิวัฒน์ ไชยสุรินทร์</option>
         <option>ณัฏฐพล พิศพันธุ์</option><option>วิทยา แสนเกรียง</option><option>ณัฐพล พัชรพัฒนชัย</option>
         <option>คมกริช ทาแกง</option><option>สรศักดิ์ ผิวขาว</option><option>ศรายุทธ สมพงษ์</option>
-        <option>พุฒิพงษ์ บดินทร์ชัยการ</option><option>วีรยุทธ อินทจักร</option><option>สัจจะ ดวงชื่น</option>
+        <option>พุฒิพงษ์ บดินทร์ชัยการ</option><option>วีรยุทธ อินทจักร</option>
         <option>วิชัย ทำนุศาสตร์</option><option>อภิสิทธิ์ ศิริกิจ</option><option>ไกรสิทธิ์ เชื้อสมเกียรติ</option>
-        <option>กรภัทร จีนอนันต์</option><option>คมกริช สายวงศ์เปียง</option><option>ธนกฤต ดอกดวง</option>
-        <option>ประสาร สุพรรณคง</option><option>นพดล เมืองชัย</option><option>ปิยะวัฒน์ ปงกันทา</option>
+        <option>คมกริช สายวงศ์เปียง</option><option>ธนกฤต ดอกดวง</option>
+        <option>นพดล เมืองชัย</option><option>ปิยะวัฒน์ ปงกันทา</option>
         <option>นิธิพันธ์ ศิริโปทา</option><option>อภิรักษ์ จันทร์คำ</option>
-        <option>ปิ่นเพชร แก้วเสน่ห์</option>
+        
         <option>ศุภกิตติ์ สุวรรณ์</option>
         <option>เทวนพ เข่งค้า</option>
         <option>วชิรวุธ เพ็ชรเขียว</option>
         <option>สุชาติ กันทะติ๊บ</option>
         <option>ถนอมศักดิ์ วรศิลป์</option>
       </select>
+      <div id="tmi" style="display:none;margin-top:8px;background:#f0f9ff;border:2px solid #7dd3fc;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;color:#0369a1"></div>
       <label class="L">🗺️ LB Zone</label>
       <select class="inp" id="fz" onchange="showLoc()">
         <option value="">— เลือก Zone —</option>
@@ -301,6 +302,7 @@ html,body{min-height:100%;font-family:'Sarabun',sans-serif;background:var(--bg);
 
 <div class="toast-w"><div class="toast" id="tst"></div></div>
 
+<script src="teams.js"></script>
 <script>
 var GS='https://script.google.com/macros/s/AKfycbzXUhD0qbQw4DPb4lMj6-FejgYcylzM4vMX5WeQPdBFMO8VLj-gy3PMcur0xXxaQInK9Q/exec';
 var FB='https://fiberoptic-tracker-default-rtdb.asia-southeast1.firebasedatabase.app';
@@ -369,7 +371,13 @@ function dashStats(list,leaves){
   var roster=getRoster();
   var missing=roster.filter(function(n){return !done[n]&&!full[n];});
   var need=roster.filter(function(n){return !full[n]||done[n];}).length;
-  return {ok:ok,okList:okL,late:late,missing:missing,leaves:leaves,need:need,x:need-missing.length};
+  var tms=[];
+  TM.forEach(function(t){
+    var need2=t.m.filter(function(n){return !full[n];});
+    var miss=need2.filter(function(n){return !done[n];});
+    if(miss.length)tms.push({c:t.c,miss:miss,leave:t.m.filter(function(n){return full[n];}),present:need2.length-miss.length,total:t.m.length});
+  });
+  return {ok:ok,okList:okL,late:late,missing:missing,leaves:leaves,need:need,x:need-missing.length,teams:tms};
 }
 function updWarn(){
   var w=document.getElementById('lw');if(!w)return;
@@ -417,6 +425,16 @@ function getLoc(ok,fail){
   },function(e){
     fail(e.code===1?'ไม่ได้รับอนุญาตใช้ตำแหน่ง — เปิดสิทธิ์ตำแหน่งให้เบราว์เซอร์ แล้วลองใหม่':e.code===3?'จับพิกัดไม่ทัน — เปิด GPS / ออกที่โล่ง แล้วลองใหม่':'จับพิกัดไม่ได้ — เปิด GPS แล้วลองใหม่');
   },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+}
+var TM=(typeof TEAMS!=='undefined')?TEAMS:[],TB={};
+TM.forEach(function(t){t.m.forEach(function(n){TB[n]=t;});});
+function teamOf(n){return TB[n]||null;}
+function tmChg(){
+  var n=document.getElementById('fn').value,b=document.getElementById('tmi'),t=teamOf(n);
+  if(!n||!t){b.style.display='none';return;}
+  var mates=t.m.filter(function(x){return x!==n;});
+  b.textContent='👥 ทีม '+t.c+(mates.length?' · คู่กับ '+mates.join(', '):' · ทีมเดี่ยว');
+  b.style.display='block';
 }
 function getReason(){
   var v=document.getElementById('lrs').value;
@@ -548,7 +566,7 @@ function doci2(){
 }
 function doSave(name,zone,sh,today,dateThai,timeTxt,btn){
   btn.textContent='⏳ กำลังบันทึก...';
-  var rec={id:String(Date.now()),name:name,zone:zone,shift:sh.v,date:today,dateThai:dateThai,time:timeTxt,lat:loc.lat,lng:loc.lng,acc:loc.acc,dist:distTo(zone),outside:(distTo(zone)||0)>ZR,ca:Date.now(),sa:{'.sv':'timestamp'}};
+  var rec={id:String(Date.now()),name:name,zone:zone,team:(teamOf(name)||{c:''}).c,shift:sh.v,date:today,dateThai:dateThai,time:timeTxt,lat:loc.lat,lng:loc.lng,acc:loc.acc,dist:distTo(zone),outside:(distTo(zone)||0)>ZR,ca:Date.now(),sa:{'.sv':'timestamp'}};
   if(lst.late&&lrs)rec.lateReason=lrs;
   fetch(FB+'/checkins/'+rec.id+'.json',{method:'PUT',body:JSON.stringify(rec)})
     .then(function(r){return r.json();})
@@ -580,7 +598,7 @@ function showSuc(ok,btn){
   if(btn){btn.textContent='✅ Check-in เลย!';btn.disabled=false;}
   document.getElementById('ssb').textContent=ok?'บันทึกลง Firebase เรียบร้อยแล้ว ✓':'บันทึกแล้ว (Offline)';
   document.getElementById('cnm').textContent=lnm;
-  document.getElementById('czn').textContent=lzn;
+  var tt=teamOf(lnm);document.getElementById('czn').textContent=lzn+(tt?' · ทีม '+tt.c:'');
   document.getElementById('cdt').textContent=ldt;
   document.getElementById('ctm').textContent=ltm;
   document.getElementById('csh').textContent=lsh+(si>=0?' '+SH[si].v:'');
@@ -606,7 +624,7 @@ function rst(){
   document.getElementById('fn').value='';
   document.getElementById('fz').value='';
   for(var k=0;k<4;k++) document.getElementById('sc'+k).classList.remove('on');
-  si=-1;ph=null;lrs='';document.getElementById('lrs').value='';document.getElementById('lrt').value='';lrChg();updWarn();refLoc();
+  si=-1;ph=null;lrs='';document.getElementById('lrs').value='';document.getElementById('lrt').value='';lrChg();tmChg();updWarn();refLoc();
   var box=document.getElementById('phb');
   box.innerHTML='<div class="ph-ic">📷</div><div class="ph-tx">แตะเพื่อถ่ายรูป / เลือกรูป</div><div class="ph-sub">รูปจะแนบในการ์ด Check-in</div>';
   box.onclick=function(){document.getElementById('phf').click();};
@@ -650,7 +668,7 @@ function buildCard(cb){
     ctx.fillStyle='#fff';ctx.font='800 36px sans-serif';ctx.textAlign='left';
     ctx.fillText(lnm||'-',PAD,y+46);
     ctx.fillStyle='rgba(255,255,255,.7)';ctx.font='16px sans-serif';
-    ctx.fillText(lzn||'-',PAD,y+72);
+    ctx.fillText((lzn||'-')+(teamOf(lnm)?'  ·  ทีม '+teamOf(lnm).c:''),PAD,y+72);
     var rh=62,rw=(W-PAD*2-14)/2,ry=y+88;
     drawIB(ctx,PAD,ry,rw,rh,'\ud83d\udcc5  \u0e27\u0e31\u0e19\u0e17\u0e35\u0e48',ldt||'-');
     drawIB(ctx,PAD+rw+14,ry,rw,rh,'\u23f0  \u0e40\u0e27\u0e25\u0e32',ltm||'-');
@@ -732,7 +750,7 @@ function fetchDash(dateStr){
   document.getElementById('dc').innerHTML='<div style="text-align:center;padding:30px;color:#888;font-size:14px">\u23f3 \u0e01\u0e33\u0e25\u0e31\u0e07\u0e42\u0e2b\u0e25\u0e14...</div>';
   fetchDay(dateStr,function(c,l){renderDash(c,l);});
 }
-var dOpen={ok:false,late:true,leave:true,miss:false},lastDash=null;
+var dOpen={ok:false,late:true,leave:true,miss:false,team:false},lastDash=null;
 function tgD(k){
   dOpen[k]=!dOpen[k];
   if(!lastDash)return;
@@ -759,6 +777,12 @@ function renderDash(list,leaves){
   }
   function row(bg,name,mid,tag,tagBg){
     return '<div style="display:flex;align-items:center;gap:8px;background:'+bg+';border-radius:10px;padding:7px 12px;margin-bottom:5px"><div style="flex:1;font-size:14px;font-weight:700">'+esc(name||'-')+'</div>'+(mid?'<div style="font-size:11px;color:#888">'+esc(mid)+'</div>':'')+(tag?'<div style="background:'+tagBg+';color:#fff;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700">'+esc(tag)+'</div>':'')+'</div>';
+  }
+  if(TM.length){
+    html+='<div onclick="tgD(\'team\')" style="cursor:pointer;background:#faf5ff;border:2px solid #7c3aed;border-radius:12px;padding:8px 14px;margin-bottom:12px;font-family:Kanit,sans-serif;font-weight:800;font-size:13px;color:#6d28d9;display:flex;justify-content:space-between"><span>👥 ทีมที่ยังลงไม่ครบ '+st.teams.length+' ทีม</span><span style="font-size:11px">'+(dOpen.team?'▲ ซ่อน':'▼ ดูรายชื่อ')+'</span></div>';
+    if(dOpen.team){
+      html+=panel('👥 ทีมที่ยังลงไม่ครบ ('+st.teams.length+' ทีม)','#6d28d9','#c4b5fd',st.teams.map(function(t){return row('#faf5ff',t.c,'ยังไม่ลง: '+t.miss.join(', ')+(t.leave.length?' · ลา: '+t.leave.join(', '):''),t.total>1?'ลงแล้ว '+t.present+'/'+t.total:'ยังไม่ลง','#7c3aed');}).join(''),st.teams.length);
+    }
   }
   if(dOpen.ok){
     html+=panel('✅ ตรงเวลา ('+st.ok+' คน)','#2E7D32','#8dc63f',st.okList.map(function(r){return row('#f7fbf0',r.name,(r.zone||'')+' · '+hhmm(r.time),'','');}).join(''),st.ok);
@@ -819,8 +843,8 @@ function exDay(dateStr){
   fetchDay(dateStr,function(filtered,leaves){
     var st=dashStats(filtered,leaves);
     filtered.sort(function(a,b){return (a.shift||'').localeCompare(b.shift||'')||(a.time||'').localeCompare(b.time||'');});
-    var rows=[['#','ชื่อ-นามสกุล','Zone','Shift','เวลา Check-in','วันที่','สถานะ','สายกี่นาที','พิกัด (Google Maps)','เหตุผลที่มาสาย','ห่างจากจุด Zone (ม.)']];
-    filtered.forEach(function(r,i){rows.push([i+1,r.name||'-',r.zone||'-',r.shift||'-',r.time||'-',r.dateThai||dateStr,r._late?'สาย':'ตรงเวลา',r._late?r._min:0,r.lat!=null?'https://www.google.com/maps?q='+r.lat+','+r.lng:'-',r.lateReason||'',r.dist!=null?r.dist:'']);});
+    var rows=[['#','ชื่อ-นามสกุล','Zone','Shift','เวลา Check-in','วันที่','สถานะ','สายกี่นาที','พิกัด (Google Maps)','เหตุผลที่มาสาย','ห่างจากจุด Zone (ม.)','ทีม']];
+    filtered.forEach(function(r,i){rows.push([i+1,r.name||'-',r.zone||'-',r.shift||'-',r.time||'-',r.dateThai||dateStr,r._late?'สาย':'ตรงเวลา',r._late?r._min:0,r.lat!=null?'https://www.google.com/maps?q='+r.lat+','+r.lng:'-',r.lateReason||'',r.dist!=null?r.dist:'',r.team||(teamOf(r.name)||{c:''}).c]);});
     rows.push([]);rows.push(['','','','','รวม',filtered.length+' คน']);
     rows.push(['','','','','ตรงเวลา',st.ok+' คน']);rows.push(['','','','','สาย',st.late.length+' คน']);
     rows.push(['','','','','ลา',st.leaves.length+' คน']);rows.push(['','','','','ยังไม่รายงานตัว',st.missing.length+' คน']);
@@ -907,7 +931,7 @@ function exRange(from,to){
     var per={};
     getRoster().forEach(function(n){per[n]={days:0,late:0,min:0,lv:0};});
     var rows=[['รายงาน Check-in ช่วง '+thD(from)+' ถึง '+thD(to)],[],
-      ['#','วันที่','ชื่อ-นามสกุล','Zone','Shift','เวลา Check-in','สถานะ','สายกี่นาที','พิกัด (Google Maps)','เหตุผลที่มาสาย','ห่างจากจุด Zone (ม.)']];
+      ['#','วันที่','ชื่อ-นามสกุล','Zone','Shift','เวลา Check-in','สถานะ','สายกี่นาที','พิกัด (Google Maps)','เหตุผลที่มาสาย','ห่างจากจุด Zone (ม.)','ทีม']];
     var lateN=0;
     ci.forEach(function(r,i){
       var half=lv.some(function(l){return l.name===r.name&&l.period==='ครึ่งเช้า'&&inRange(l,r.date);});
@@ -915,7 +939,7 @@ function exRange(from,to){
       var p=per[r.name]||(per[r.name]={days:0,late:0,min:0,lv:0});
       p.days++;
       if(li.late){p.late++;p.min+=li.min;lateN++;}
-      rows.push([i+1,r.date,r.name||'-',r.zone||'-',r.shift||'-',r.time||'-',li.late?'สาย':'ตรงเวลา',li.late?li.min:0,r.lat!=null?'https://www.google.com/maps?q='+r.lat+','+r.lng:'-',r.lateReason||'',r.dist!=null?r.dist:'']);
+      rows.push([i+1,r.date,r.name||'-',r.zone||'-',r.shift||'-',r.time||'-',li.late?'สาย':'ตรงเวลา',li.late?li.min:0,r.lat!=null?'https://www.google.com/maps?q='+r.lat+','+r.lng:'-',r.lateReason||'',r.dist!=null?r.dist:'',r.team||(teamOf(r.name)||{c:''}).c]);
     });
     lv.forEach(function(l){
       var s1=lvS(l)<from?from:lvS(l),e1=lvE(l)>to?to:lvE(l);
