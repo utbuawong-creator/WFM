@@ -141,21 +141,19 @@ html,body{min-height:100%;font-family:'Sarabun',sans-serif;background:var(--bg);
         <option>นพดนัย อมรวิโรจน์รัตน์</option><option>มานิตย์ ทิวาประดับดาว</option><option>อภิวัฒน์ ไชยสุรินทร์</option>
         <option>ณัฏฐพล พิศพันธุ์</option><option>วิทยา แสนเกรียง</option><option>ณัฐพล พัชรพัฒนชัย</option>
         <option>คมกริช ทาแกง</option><option>สรศักดิ์ ผิวขาว</option><option>ศรายุทธ สมพงษ์</option>
-        <option>พุฒิพงษ์ บดินทร์ชัยการ</option><option>วีรยุทธ อินทจักร</option><option>สัจจะ ดวงชื่น</option>
-        <option>วิชัย ทำนุศาสตร์</option><option>อภิสิทธิ์ ศิริกิจ</option><option>ไกรสิทธิ์ เชื้อสมเกียรติ</option>
-        <option>กรภัทร จีนอนันต์</option><option>คมกริช สายวงศ์เปียง</option><option>ธนกฤต ดอกดวง</option>
-        <option>ประสาร สุพรรณคง</option><option>นพดล เมืองชัย</option><option>ปิยะวัฒน์ ปงกันทา</option>
-        <option>นิธิพันธ์ ศิริโปทา</option><option>อภิรักษ์ จันทร์คำ</option>
-        <option>ปิ่นเพชร แก้วเสน่ห์</option>
-        <option>ศุภกิตติ์ สุวรรณ์</option>
-        <option>เทวนพ เข่งค้า</option>
-        <option>วชิรวุธ เพ็ชรเขียว</option>
+        <option>พุฒิพงษ์ บดินทร์ชัยการ</option><option>วีรยุทธ อินทจักร</option><option>วิชัย ทำนุศาสตร์</option>
+        <option>อภิสิทธิ์ ศิริกิจ</option><option>ไกรสิทธิ์ เชื้อสมเกียรติ</option><option>คมกริช สายวงศ์เปียง</option>
+        <option>ธนกฤต ดอกดวง</option><option>นพดล เมืองชัย</option><option>ปิยะวัฒน์ ปงกันทา</option>
+        <option>นิธิพันธ์ ศิริโปทา</option><option>อภิรักษ์ จันทร์คำ</option><option>ศุภกิตติ์ สุวรรณ์</option>
+        <option>เทวนพ เข่งค้า</option><option>วชิรวุธ เพ็ชรเขียว</option><option>สุชาติ กันทะติ๊บ</option>
+        <option>ถนอมศักดิ์ วรศิลป์</option>
       </select>
-      <label class="L">🗺️ MC Zone</label>
+      <div id="tmb" style="display:none;margin-top:8px;background:#f0f9ff;border:2px solid #7dd3fc;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;color:#0369a1;line-height:1.6"></div>
+      <label class="L">🗺️ LB Zone</label>
       <select class="inp" id="fz">
         <option value="">— เลือก Zone —</option>
-        <option>CMI Zone AB</option><option>CMI Zone CD</option>
-        <option>LPN Zone</option><option>MSN Zone</option><option>Assigned Zone</option>
+        <option>CMI Zone AB</option><option>CMI Zone CD</option><option>FNG Zone</option>
+        <option>LPN Zone</option><option>MSN Zone</option><option>DCN Zone</option><option>Assigned Zone</option>
       </select>
       <label class="L">📅 วันที่ปัจจุบัน</label>
       <input class="inp inp-ro" id="fd" readonly/>
@@ -250,6 +248,7 @@ html,body{min-height:100%;font-family:'Sarabun',sans-serif;background:var(--bg);
 
 <div class="toast-w"><div class="toast" id="tst"></div></div>
 
+<script src="teams.js"></script>
 <script>
 var FB='https://fiberoptic-tracker-default-rtdb.asia-southeast1.firebasedatabase.app';
 var ADMIN_PW='560225'; // รหัส admin เดียวกับ Work Error Log
@@ -283,6 +282,34 @@ var EQUIP=EQUIP_BASE.slice();
 var LB={ok:'✅ ปกติ',bad:'❌ ชำรุด',na:'➖ ไม่มี'};
 var RES={},NOTE={},XT=[],PH={},curK=null,XC=0,OI=[],OS={},last=null,dashData=null;
 
+// ── ทีม: อุปกรณ์ประจำตัว (เช็คแยกรายคน) ที่เหลือถือเป็นประจำทีม (เช็คครั้งเดียวต่อทีมต่อวัน) ──
+var PERSONAL={f6:1,f11:1,f12:1,f14:1,f15:1,f16:1,f17:1};
+function isPersonal(k){return !!PERSONAL[k];}
+var TM=(typeof TEAMS!=='undefined')?TEAMS:[],TB={};
+TM.forEach(function(t){t.m.forEach(function(n){TB[n]=t;});});
+function teamOf(n){return TB[n]||null;}
+function issueTeam(i){return i.team||((teamOf(i.name)||{}).c)||'';}
+var MYT=null,TDONE=null,TLOAD=false;
+function tagOf(k){
+  if(!MYT)return '';
+  return isPersonal(k)
+    ?' <span style="font-size:11px;font-weight:800;border-radius:6px;padding:1px 7px;margin-left:6px;background:#f3e8ff;color:#7c3aed">ประจำตัว</span>'
+    :' <span style="font-size:11px;font-weight:800;border-radius:6px;padding:1px 7px;margin-left:6px;background:#e0f2fe;color:#0369a1">ประจำทีม</span>';
+}
+function tmBanner(){
+  var b=document.getElementById('tmb');
+  if(!b)return;
+  if(!MYT){b.style.display='none';return;}
+  var me=document.getElementById('fn').value;
+  var mates=MYT.m.filter(function(n){return n!==me;});
+  var h='👥 ทีม '+esc(MYT.c)+(mates.length?' · คู่กับ '+esc(mates.join(', ')):' · ทีมเดี่ยว');
+  if(TLOAD)h+='<br>⏳ กำลังตรวจสถานะทีม...';
+  else if(TDONE)h+='<br>✅ '+esc(TDONE.name)+' เช็คอุปกรณ์ประจำทีมแล้ว ('+esc(hhmm(TDONE.time))+' น.) คุณเช็คเฉพาะอุปกรณ์ประจำตัว';
+  else if(mates.length)h+='<br>🧰 คุณเป็นคนแรกของทีมที่เช็ค ทำอุปกรณ์ประจำทีมครั้งเดียวแทนทั้งทีม อีกคนไม่ต้องทำซ้ำ';
+  else h+='<br>เช็คครบทุกข้อ';
+  b.innerHTML=h;b.style.display='block';
+}
+
 function pad(v){return String(v).padStart(2,'0');}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function toArr(d){return d&&typeof d==='object'?Object.values(d):[];}
@@ -303,7 +330,7 @@ function tick(){
 setInterval(tick,1000);tick();
 
 // ── CHECKLIST ─────────────────────────────────────────────
-function visItems(){return EQUIP.filter(function(e){return !OI.some(function(i){return i.k===e.k;});});}
+function visItems(){return EQUIP.filter(function(e){return !OI.some(function(i){return i.k===e.k;})&&!(MYT&&TDONE&&!isPersonal(e.k));});}
 function phHtml(k){
   if(PH[k])return '<div style="position:relative;margin-top:8px"><img src="'+PH[k]+'" style="width:100%;max-height:200px;object-fit:cover;border-radius:10px;display:block"><button type="button" onclick="dlph(\''+k+'\')" style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.65);color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:Sarabun,sans-serif">✕ ลบรูป</button></div>';
   return '<button type="button" onclick="pickPh(\''+k+'\')" style="width:100%;margin-top:8px;background:#fff;color:#b91c1c;border:2px dashed #dc2626;border-radius:10px;padding:11px;font-size:13px;font-weight:800;cursor:pointer;font-family:Kanit,sans-serif">📷 แนบรูปอุปกรณ์ที่ชำรุด (บังคับ)</button>';
@@ -312,7 +339,7 @@ function renderList(){
   var h='',done=0,vis=visItems();
   vis.forEach(function(e,i){
     var v=RES[e.k];if(v)done++;
-    h+='<div class="eq'+(v==='bad'?' bad':v==='ok'?' okk':'')+'"><div class="eq-t">'+(i+1)+'. '+esc(e.t)+'</div><div class="eq-b">'+
+    h+='<div class="eq'+(v==='bad'?' bad':v==='ok'?' okk':'')+'"><div class="eq-t">'+(i+1)+'. '+esc(e.t)+tagOf(e.k)+'</div><div class="eq-b">'+
       ['ok','bad','na'].map(function(x){return '<button type="button" class="eb '+x+(v===x?' on':'')+'" onclick="pk(\''+e.k+'\',\''+x+'\')">'+LB[x]+'</button>';}).join('')+'</div>'+
       (v==='bad'?'<input class="inp" maxlength="100" placeholder="อาการ / รายละเอียดที่ชำรุด (บังคับ)" value="'+esc(NOTE[e.k]||'')+'" oninput="NOTE[\''+e.k+'\']=this.value" style="margin-top:8px"/>'+phHtml(e.k):'')+
       '</div>';
@@ -332,14 +359,23 @@ function renderOI(){
 function os(id,v){OS[id]=v;renderOI();}
 function loadMine(){
   var name=document.getElementById('fn').value;
-  OI=[];OS={};
+  OI=[];OS={};TDONE=null;MYT=name?teamOf(name):null;TLOAD=!!MYT;
+  tmBanner();
   if(!name){renderOI();renderList();return;}
-  fj('/equip_open').then(function(d){
+  Promise.all([
+    fj('/equip_open'),
+    MYT?fjDate('/equipment',todayStr()).catch(function(){return [];}):Promise.resolve([])
+  ]).then(function(a){
     if(document.getElementById('fn').value!==name)return;
-    OI=toArr(d).filter(function(i){return i.name===name;}).sort(function(a,b){return (a.ca||0)-(b.ca||0);});
+    TLOAD=false;
+    if(MYT)TDONE=toArr(a[1]).filter(function(r){return r.team===MYT.c&&r.scope!=='personal'&&r.name!==name;})[0]||null;
+    OI=toArr(a[0]).filter(function(i){
+      if(!MYT||isPersonal(i.k))return i.name===name;
+      return !TDONE&&issueTeam(i)===MYT.c;
+    }).sort(function(x,y){return (x.ca||0)-(y.ca||0);});
     OI.forEach(function(i){OS[i.id]=i.fixedByUser?'fixed':null;});
-    renderOI();renderList();
-  }).catch(function(){renderOI();renderList();});
+    tmBanner();renderOI();renderList();
+  }).catch(function(){TLOAD=false;tmBanner();renderOI();renderList();});
 }
 function pk(k,v){RES[k]=v;if(v!=='bad'){delete NOTE[k];delete PH[k];}renderList();}
 function allOk(){visItems().forEach(function(e){if(RES[e.k]!=='bad')RES[e.k]='ok';});renderList();toast('✅ ตั้งเป็นปกติทั้งหมดแล้ว แตะ "ชำรุด" เฉพาะข้อที่เสีย','ok');}
@@ -421,7 +457,7 @@ function submitEq(){
     xs.forEach(function(x){if(x.s==='bad')badList.push({k:x.u,label:x.n.trim(),note:x.t.trim(),extra:true,pk:rid+'_'+x.u});});
     var cont=OI.map(function(i){return {id:i.id,k:i.k,label:i.label,state:OS[i.id]};});
     var contStill=cont.filter(function(c){return c.state==='still';}).length;
-    var rec={id:rid,name:name,zone:zone,date:today,dateThai:dateThai,time:timeTxt,ca:Date.now(),sa:{'.sv':'timestamp'},results:results,badCount:badList.length,okCount:okN,naCount:naN,hasPhoto:badList.length>0};
+    var rec={id:rid,name:name,zone:zone,team:MYT?MYT.c:'',scope:(MYT&&TDONE)?'personal':'full',date:today,dateThai:dateThai,time:timeTxt,ca:Date.now(),sa:{'.sv':'timestamp'},results:results,badCount:badList.length,okCount:okN,naCount:naN,hasPhoto:badList.length>0};
     if(badList.length)rec.bad=badList;
     if(xs.length)rec.extras=xs.map(function(x){return {name:x.n.trim(),status:x.s,note:x.t.trim()};});
     if(cont.length){rec.cont=cont;rec.contStill=contStill;}
@@ -440,7 +476,7 @@ function submitEq(){
         var pPromise=Promise.all(badList.map(function(b){
           return fetch(FB+'/equipment_photos/'+b.pk+'.json',{method:'PUT',body:JSON.stringify({p:PH[b.k]})}).catch(function(){toast('⚠️ บันทึกรูปบางรูปไม่สำเร็จ แต่ผลเช็คบันทึกแล้ว','err');});
         }));
-        var r2={id:rec.id,name:name,zone:zone,date:today,dateThai:dateThai,time:timeTxt,ca:rec.ca};
+        var r2={id:rec.id,name:name,zone:zone,team:rec.team,date:today,dateThai:dateThai,time:timeTxt,ca:rec.ca};
         var iPromise=Promise.all(badList.map(function(b){return putIssue(mkIssue(r2,b));}));
         var sPromise=Promise.all(xs.map(function(x){return putSuggest(x.n.trim(),rec.id,name);}));
         var cPromise=Promise.all(OI.map(function(i){
@@ -448,7 +484,7 @@ function submitEq(){
           return fetch(FB+'/equip_open/'+i.id+'.json',{method:'PATCH',body:JSON.stringify({lastCheck:today,lastState:st,fixedByUser:st==='fixed',fixedAt:st==='fixed'?(i.fixedAt||ts):null})}).catch(function(){});
         }));
         return Promise.all([pPromise,iPromise,sPromise,cPromise]).then(function(){
-          last={name:name,zone:zone,dateThai:dateThai,time:timeTxt,bad:badList.map(function(b){return Object.assign({},b,{ph:PH[b.k]});}),cont:cont};
+          last={name:name,zone:zone,team:rec.team,dateThai:dateThai,time:timeTxt,bad:badList.map(function(b){return Object.assign({},b,{ph:PH[b.k]});}),cont:cont};
           fin();showSuc();
         });
       });
@@ -463,7 +499,7 @@ function showSuc(){
   var t=document.getElementById('sttl');
   t.textContent=bl.length?'พบอุปกรณ์ชำรุด '+bl.length+' รายการ':'ส่งผลการเช็คเรียบร้อย';
   t.style.color=bl.length?'#dc2626':'#2e7d32';
-  document.getElementById('ssub').textContent=last.name+' · '+last.zone+' · '+last.dateThai+' '+hhmm(last.time);
+  document.getElementById('ssub').textContent=last.name+' · '+(last.team?'ทีม '+last.team+' · ':'')+last.zone+' · '+last.dateThai+' '+hhmm(last.time);
   var cn=(last.cont||[]).map(function(c){return '<div style="text-align:left;font-size:12px;margin-bottom:6px;color:'+(c.state==='fixed'?'#166534':'#b45309')+';font-weight:700">'+(c.state==='fixed'?'✅ แจ้งว่าใช้งานได้แล้ว (รอหัวหน้าปิดเรื่อง): ':'🔴 ยังชำรุดอยู่ (เรื่องเดิม): ')+esc(c.label)+'</div>';}).join('');
   document.getElementById('sbad').innerHTML=cn+bl.map(function(b){return '<div style="text-align:left;background:#fef2f2;border:2px solid #fca5a5;border-radius:12px;padding:10px 12px;margin-bottom:8px"><div style="font-family:Kanit,sans-serif;font-weight:800;font-size:14px;color:#b91c1c">❌ '+esc(b.label)+'</div><div style="font-size:13px;margin-top:3px">'+esc(b.note)+'</div></div>';}).join('')+(bl.length?'<div style="font-size:12px;color:#b45309;font-weight:700;margin:4px 0 12px">กดคัดลอกการ์ด แล้วส่งให้หัวหน้าใน Teams/Line ได้เลย</div>':'');
   document.getElementById('sag').style.display=bl.length?'grid':'none';
@@ -471,7 +507,7 @@ function showSuc(){
   window.scrollTo(0,0);
 }
 function rst(back){
-  RES={};NOTE={};XT=[];PH={};OI=[];OS={};renderOI();renderList();renderExtras();
+  RES={};NOTE={};XT=[];PH={};OI=[];OS={};MYT=null;TDONE=null;TLOAD=false;tmBanner();renderOI();renderList();renderExtras();
   document.getElementById('fn').value='';document.getElementById('fz').value='';
   if(back){document.getElementById('sf').style.display='none';document.getElementById('ff').style.display='block';window.scrollTo(0,0);}
 }
@@ -595,7 +631,14 @@ function eqStats(recs,cis){
   var items=bad.reduce(function(s,r){return s+(r.badCount||0);},0);
   var seen={},pend=[];
   cis.forEach(function(r){if(!done[r.name]&&!seen[r.name]){seen[r.name]=1;pend.push(r.name);}});
-  return {recs:recs,bad:bad,ok:okRecs,items:items,pend:pend};
+  var tf={};recs.forEach(function(r){if(r.team&&r.scope!=='personal')tf[r.team]=r;});
+  var inCi={};cis.forEach(function(r){inCi[r.name]=1;});
+  var tp=[];
+  TM.forEach(function(t){
+    var present=t.m.filter(function(n){return inCi[n];});
+    if(present.length&&!tf[t.c])tp.push({c:t.c,present:present});
+  });
+  return {recs:recs,bad:bad,ok:okRecs,items:items,pend:pend,tp:tp};
 }
 function fetchEq(ds){
   document.getElementById('dtx').textContent=dateTxt(ds);
@@ -609,7 +652,7 @@ function renderDash(st){
   if(st.bad.length){
     h+='<div style="font-family:Kanit,sans-serif;font-size:14px;font-weight:800;color:#dc2626;margin:4px 0 8px">🚨 อุปกรณ์ชำรุด</div>';
     st.bad.forEach(function(r){
-      h+='<div style="background:#fef2f2;border:2px solid #fca5a5;border-radius:14px;padding:12px 14px;margin-bottom:10px"><div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:800">'+esc(r.name)+'</div><div style="font-size:11px;color:#777">'+esc(r.zone)+' · '+esc(hhmm(r.time))+' น.</div></div>'+
+      h+='<div style="background:#fef2f2;border:2px solid #fca5a5;border-radius:14px;padding:12px 14px;margin-bottom:10px"><div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:800">'+esc(r.name)+'</div><div style="font-size:11px;color:#777">'+esc(r.zone)+(r.team?' · ทีม '+esc(r.team):'')+' · '+esc(hhmm(r.time))+' น.</div></div>'+
         ((r.hasPhoto&&!toArr(r.bad).some(function(b){return b.pk;}))?'<button onclick="vwPh(\''+esc(r.id)+'\')" style="background:#0369a1;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:Sarabun,sans-serif">📷 ดูรูป</button>':'')+
         '<button onclick="delRec(\''+esc(r.id)+'\',\''+esc(r.name)+'\')" style="background:#fff;color:#dc2626;border:2px solid #fca5a5;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer;font-family:Sarabun,sans-serif">🗑️</button></div>'+
         toArr(r.bad).map(function(b){return '<div style="margin-top:8px;background:#fff;border-radius:10px;padding:8px 10px"><div style="display:flex;align-items:center;gap:8px"><div style="flex:1;font-weight:800;font-size:13px;color:#b91c1c">❌ '+esc(b.label)+'</div>'+(b.pk?'<button onclick="vwPh(\''+esc(b.pk)+'\')" style="background:#0369a1;color:#fff;border:none;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:700;cursor:pointer;font-family:Sarabun,sans-serif">📷</button>':'')+'</div><div style="font-size:13px;margin-top:2px">'+esc(b.note)+'</div></div>';}).join('')+'</div>';
@@ -617,6 +660,9 @@ function renderDash(st){
   }
   if(st.pend.length){
     h+='<div style="background:#fff;border:2px solid #fdba74;border-radius:14px;padding:12px 14px;margin-bottom:10px"><div style="font-family:Kanit,sans-serif;font-size:14px;font-weight:800;color:#b45309;margin-bottom:8px">❓ Check-in แล้ว แต่ยังไม่เช็คเครื่องมือ ('+st.pend.length+' คน)</div><div style="display:flex;flex-wrap:wrap;gap:5px">'+st.pend.map(function(n){return '<div style="background:#fff7ed;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:700;color:#7c2d12">'+esc(n)+'</div>';}).join('')+'</div></div>';
+  }
+  if(st.tp.length){
+    h+='<div style="background:#fff;border:2px solid #93c5fd;border-radius:14px;padding:12px 14px;margin-bottom:10px"><div style="font-family:Kanit,sans-serif;font-size:14px;font-weight:800;color:#0369a1;margin-bottom:8px">🧰 ทีมที่ยังไม่เช็คอุปกรณ์ประจำทีม ('+st.tp.length+' ทีม)</div>'+st.tp.map(function(t){return '<div style="display:flex;gap:8px;padding:4px 0;border-top:1px solid #e0f2fe;font-size:13px"><b style="min-width:84px">'+esc(t.c)+'</b><span style="color:#555">Check-in แล้ว: '+esc(t.present.join(', '))+'</span></div>';}).join('')+'</div>';
   }
   if(st.ok.length){
     h+='<details style="background:#f7fbf0;border:2px solid #8dc63f;border-radius:14px;padding:10px 14px;margin-bottom:10px"><summary style="cursor:pointer;font-family:Kanit,sans-serif;font-size:14px;font-weight:800;color:#2E7D32">✅ ปกติทั้งหมด ('+st.ok.length+' คน)</summary><div style="margin-top:8px">'+st.ok.map(function(r){return '<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid #e0e8e0"><div style="flex:1;font-size:13px;font-weight:700">'+esc(r.name)+'</div>'+(r.contStill>0?'<span style="background:#fee2e2;color:#b91c1c;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:800">🔴 ชำรุดต่อเนื่อง '+r.contStill+'</span>':'')+'<div style="font-size:11px;color:#888">'+esc(hhmm(r.time))+'</div><button onclick="delRec(\''+esc(r.id)+'\',\''+esc(r.name)+'\')" style="background:#fff;color:#dc2626;border:2px solid #fca5a5;border-radius:8px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;font-family:Sarabun,sans-serif">🗑️</button></div>';}).join('')+'</div></details>';
@@ -724,11 +770,11 @@ function buildSumCanvas(st,dateText,cb){
 function exDash(){
   if(!dashData)return;
   var st=dashData,ds=document.getElementById('dpk').value;
-  var head=['#','ชื่อ-นามสกุล','Zone','วันที่','เวลา','สถานะ','จำนวนชำรุด'].concat(EQUIP.map(function(e){return e.t;})).concat(['อุปกรณ์อื่น (ทีมเพิ่มเอง)']);
+  var head=['#','ชื่อ-นามสกุล','Zone','วันที่','เวลา','สถานะ','จำนวนชำรุด','ทีม','ขอบเขตเช็ค'].concat(EQUIP.map(function(e){return e.t;})).concat(['อุปกรณ์อื่น (ทีมเพิ่มเอง)']);
   var rows=[head];
   st.recs.forEach(function(r,i){
     var res=r.results||{},bm={};toArr(r.bad).forEach(function(b){bm[b.k]=b.note;});
-    rows.push([i+1,r.name||'-',r.zone||'-',r.dateThai||ds,r.time||'-',r.badCount>0?'ชำรุด':'ปกติ',r.badCount||0].concat(EQUIP.map(function(e){var v=res[e.k];return v==='ok'?'ปกติ':v==='bad'?'ชำรุด: '+(bm[e.k]||''):v==='na'?'ไม่มี':'-';})).concat([toArr(r.extras).map(function(x){return x.name+(x.status==='bad'?' (ชำรุด: '+x.note+')':' (ปกติ)');}).join(' | ')]));
+    rows.push([i+1,r.name||'-',r.zone||'-',r.dateThai||ds,r.time||'-',r.badCount>0?'ชำรุด':'ปกติ',r.badCount||0,r.team||'-',(r.scope==='personal'?'เฉพาะประจำตัว':'ครบทุกข้อ')].concat(EQUIP.map(function(e){var v=res[e.k];return v==='ok'?'ปกติ':v==='bad'?'ชำรุด: '+(bm[e.k]||''):v==='na'?'ไม่มี':'-';})).concat([toArr(r.extras).map(function(x){return x.name+(x.status==='bad'?' (ชำรุด: '+x.note+')':' (ปกติ)');}).join(' | ')]));
   });
   rows.push([]);rows.push(['','','','','','เช็คแล้ว',st.recs.length+' คน']);rows.push(['','','','','','พบชำรุด',st.bad.length+' คน ('+st.items+' รายการ)']);rows.push(['','','','','','มาแล้วยังไม่เช็ค',st.pend.length+' คน']);
   if(st.pend.length){rows.push([]);rows.push(['มาแล้วยังไม่เช็คเครื่องมือ']);st.pend.forEach(function(n,i){rows.push([i+1,n]);});}
@@ -753,7 +799,7 @@ function fjDate(p,ds){
 // ── ระบบติดตามเรื่องอุปกรณ์ชำรุด ──────────────────────────
 // /equip_open/<id> = เรื่องที่ยังค้าง (ใหม่/รับเรื่องแล้ว), /equip_done/<id> = เรื่องที่ปิดแล้ว
 var IS={open:[],done:[],tab:'open'},adm=false;
-function mkIssue(r,b){return {id:r.id+'_'+b.k,recId:r.id,k:b.k,label:b.label,note:b.note||'',name:r.name,zone:r.zone,date:r.date,dateThai:r.dateThai,time:r.time,ca:r.ca||Date.now(),hasPhoto:!!(b.pk||r.hasPhoto),pk:b.pk||'',status:'new'};}
+function mkIssue(r,b){return {id:r.id+'_'+b.k,recId:r.id,k:b.k,label:b.label,note:b.note||'',name:r.name,zone:r.zone,team:r.team||'',kind:(b.extra||!isPersonal(b.k))?'team':'person',date:r.date,dateThai:r.dateThai,time:r.time,ca:r.ca||Date.now(),hasPhoto:!!(b.pk||r.hasPhoto),pk:b.pk||'',status:'new'};}
 function putIssue(i){
   function go(){return fetch(FB+'/equip_open/'+i.id+'.json',{method:'PUT',body:JSON.stringify(i)}).then(function(r){if(!r.ok)throw 0;});}
   return go().catch(function(){return go();}).catch(function(){toast('⚠️ ส่งเรื่องเข้าระบบติดตามไม่สำเร็จ กรุณาคัดลอกการ์ดส่งหัวหน้า','err');});
@@ -822,7 +868,7 @@ function renderIssues(){
       '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px">'+st+ageTag+'</div>'+
       '<div style="font-family:Kanit,sans-serif;font-size:15px;font-weight:800;color:#b91c1c">'+esc(i.label)+'</div>'+
       '<div style="font-size:13px;margin:3px 0 6px">'+esc(i.note)+'</div>'+
-      '<div style="font-size:11px;color:#777">แจ้งโดย '+esc(i.name)+' · '+esc(i.zone)+' · '+esc(i.dateThai||i.date)+' '+esc(hhmm(i.time))+' น.</div>'+
+      '<div style="font-size:11px;color:#777">แจ้งโดย '+esc(i.name)+(i.team?' · ทีม '+esc(i.team):'')+' · '+esc(i.zone)+' · '+esc(i.dateThai||i.date)+' '+esc(hhmm(i.time))+' น.</div>'+
       (i.fixedByUser&&IS.tab==='open'?'<div style="font-size:12px;margin-top:6px;background:#dcfce7;color:#166534;font-weight:800;border-radius:8px;padding:6px 10px">✅ ผู้แจ้งยืนยันว่าใช้งานได้แล้ว — รอหัวหน้าปิดเรื่อง</div>':(i.lastCheck&&IS.tab==='open'?'<div style="font-size:12px;margin-top:6px;color:#92400e;font-weight:700">🔎 ผู้แจ้งตรวจล่าสุด '+esc(i.lastCheck)+' · ยังชำรุดอยู่</div>':''))+
       (i.hnote?'<div style="font-size:12px;margin-top:6px;background:#fff;border-radius:8px;padding:6px 10px">📝 '+esc(i.hnote)+'</div>':'')+
       (i.ct?'<div style="font-size:11px;color:#777;margin-top:4px">ปิดเรื่องเมื่อ '+esc(new Date(i.ct).toLocaleString('th-TH'))+'</div>':'')+
