@@ -447,12 +447,13 @@ select.form-control {
 <body>
 
 <!-- APPS SCRIPT URL -->
+<script src="teams.js"></script>
 <script>
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzXUhD0qbQw4DPb4lMj6-FejgYcylzM4vMX5WeQPdBFMO8VLj-gy3PMcur0xXxaQInK9Q/exec';
-const ZONES = ['CMI Zone AB','CMI Zone CD','LPN Zone','MSN Zone','Assigned Zone'];
+const ZONES = ['CMI Zone AB','CMI Zone CD','FNG Zone','LPN Zone','MSN Zone','DCN Zone','Assigned Zone'];
 const SLA_HOURS = { Critical: 3, Major: 10, Minor: 24, Other: 24 };
 
-const TEAM_MEMBERS = {
+const LEGACY_TEAMS = {
   'RON-CMI201': ['ประสาร สุพรรณคง','ธนกฤต ดอกดวง'],
   'RON-CMI202': ['โพธิยา มหาชัย','จักรพงษ์ บัวประทะ'],
   'RON-CMI203': ['อภิรักษ์ จันทร์คำ','นิธิพันธ์ ศิริโปทา'],
@@ -483,7 +484,62 @@ const TEAM_MEMBERS = {
   'RON-MSN102': ['ธนิน ถึงสุข','นนทพัทธ์ ไฝหาวิทย์'],
   'RON-MSN103': ['ชัชชัย ก้อยงามเลิศ','บรรจง ตี๊เนาะ'],
 };
-const TEAMS = Object.keys(TEAM_MEMBERS);
+// ทีมใหม่มาจาก teams.js (แก้ที่ไฟล์นั้นที่เดียว) — ถ้าไม่พบไฟล์ จะใช้สำเนาสำรองด้านล่าง (ทีมชุดเดียวกัน ไม่ใช่ทีมเก่า)
+const TEAMS_INLINE = [
+  {c:'CMI-M-02',m:['ปิยะวัฒน์ ปงกันทา','นพดล เมืองชัย']},
+  {c:'CMI-M-03',m:['สุชาติ กันทะติ๊บ','ถนอมศักดิ์ วรศิลป์']},
+  {c:'CMI-M-04',m:['วรชัย นุ่มตูม','พัทธนันท์ ปันเขียว']},
+  {c:'CMI-M-06',m:['เจษฎา จิโน','บดินทร์ อาษากิจ']},
+  {c:'CMI-M-07',m:['อนุชิต คำเขียว','วรเชษฐ์ จันต๊ะคาด']},
+  {c:'CMI-M-09',m:['พุฒิพงษ์ บดินทร์ชัยการ','วีรยุทธ อินทจักร']},
+  {c:'CMI-M-10',m:['ฐูกลวิทย์ กิตติกุลสุวรรณ','ทักษิณ ลาดกำแพง']},
+  {c:'CMI-M-11',m:['อัมพวัฒน์ พัชรพัฒนชัย','เมธาศิษฎ์ เศรษฐจ์วุฒิภัทร']},
+  {c:'CMI-M-12',m:['ภาสกร ญาติฝูง','มงคล ไทยประเทศ']},
+  {c:'CMI-M-13',m:['สุทธิพงศ์ ปาลี','นวพล ธรรมขันแก้ว']},
+  {c:'CMI-M-14',m:['นพดนัย อมรวิโรจน์รัตน์','มานิตย์ ทิวาประดับดาว']},
+  {c:'CMI-M-15',m:['อภิวัฒน์ ไชยสุรินทร์','ณัฏฐพล พิศพันธุ์']},
+  {c:'CMI-M-16',m:['คมกริช ทาแกง','ธนกฤต ดอกดวง']},
+  {c:'CMI-M-17',m:['จักรพงษ์ บัวประทะ','โพธิยา มหาชัย']},
+  {c:'CMI-M-18',m:['อภิรักษ์ จันทร์คำ','นิธิพันธ์ ศิริโปทา']},
+  {c:'CMI-M-19',m:['วิชัย ทำนุศาสตร์','เทวนพ เข่งค้า']},
+  {c:'CMI-M-20',m:['อภิสิทธิ์ ศิริกิจ','ไกรสิทธิ์ เชื้อสมเกียรติ']},
+  {c:'CMI-M-21',m:['คมกริช สายวงศ์เปียง','วชิรวุธ เพ็ชรเขียว']},
+  {c:'CMI-M-22',m:['เอกรินทร์ โสภา','วัชริศ ปินใจ']},
+  {c:'CMI-M-23',m:['ณัฐพล พัชรพัฒนชัย','ศุภกิตติ์ สุวรรณ์']},
+  {c:'CMI-M-24',m:['สรศักดิ์ ผิวขาว','ศรายุทธ สมพงษ์']},
+  {c:'CMI-M-25',m:['ปรัตถกร คุ้มประคอง','อลงกรณ์ โพธิ']},
+  {c:'CMI-M-26',m:['นำโชค คงอิ่ม','ธงชัย มณีสิงหราช']},
+  {c:'CMI-M-27',m:['เอกลักษณ์ ดอกสม','สุรศักดิ์ ใหม่ป้อ']},
+  {c:'LPN-M-01',m:['นิเวศ ตาแม่ก๋ง','จิรวัฒน์ พรธนานิธินันท์']},
+  {c:'LPN-M-02',m:['พงษ์นคร กองมี','วิทยา แสนเกรียง']},
+  {c:'LPN-M-03',m:['ณัฐนนท์ สุวรรณ์','ธนาพันธ์ อินทะจันทร์']},
+  {c:'LPN-M-04',m:['จิรพงศ์ ใจจิต']},
+  {c:'MSN-M-01',m:['สมเพชร ก้อยงามเลิศ','สรายุทธ กรนทีกาญจน์']},
+  {c:'MSN-M-02',m:['ธนิน ถึงสุข','นนทพัทธ์ ไฝหาวิทย์']},
+  {c:'MSN-M-03',m:['ชัชชัย ก้อยงามเลิศ','บรรจง ตี๊เนาะ']},
+];
+const TEAMS_FROM_FILE = (typeof TEAMS !== 'undefined' && TEAMS.length > 0);
+const TEAM_SRC = TEAMS_FROM_FILE ? TEAMS : TEAMS_INLINE;
+const TEAM_MEMBERS = {};
+TEAM_SRC.forEach(t => { TEAM_MEMBERS[t.c] = t.m; });
+if (!TEAMS_FROM_FILE) {
+  document.addEventListener('DOMContentLoaded', () => {
+    const b = document.createElement('div');
+    b.style.cssText = 'background:#fff7ed;border-bottom:2px solid #f47920;color:#b45309;padding:6px 12px;font-size:12px;font-weight:700;text-align:center;position:relative;z-index:9999';
+    b.textContent = '⚠️ ไม่พบ teams.js ในโฟลเดอร์เดียวกับหน้านี้ — ใช้รายชื่อทีมสำรองในไฟล์ (ทีมชุดล่าสุด) · อัพ teams.js เพื่อให้แก้ทีมที่เดียว';
+    document.body.insertBefore(b, document.body.firstChild);
+  });
+}
+const TEAM_LIST = Object.keys(TEAM_MEMBERS);
+const NAME_TEAM = {};
+TEAM_LIST.forEach(c => TEAM_MEMBERS[c].forEach(n => { NAME_TEAM[n] = c; }));
+// แปลงรหัสทีมเก่า (RON-xxx) ที่ค้างในงานเก่า/ข้อมูลที่จำไว้ในเครื่อง ให้เป็นรหัสทีมใหม่ตามสมาชิก
+function normTeam(code) {
+  if (!code || TEAM_MEMBERS[code]) return code;
+  const old = LEGACY_TEAMS[code];
+  if (old) { for (const n of old) { if (NAME_TEAM[n]) return NAME_TEAM[n]; } }
+  return code;
+}
 
 let jobs = [];
 let selectedPriority = '';
@@ -566,8 +622,10 @@ let pendingJoinJob = null;
             <option value="">เลือก Zone</option>
             <option value="CMI Zone AB">CMI Zone AB</option>
             <option value="CMI Zone CD">CMI Zone CD</option>
+            <option value="FNG Zone">FNG Zone</option>
             <option value="LPN Zone">LPN Zone</option>
             <option value="MSN Zone">MSN Zone</option>
+            <option value="DCN Zone">DCN Zone</option>
             <option value="Assigned Zone">Assigned Zone</option>
           </select>
         </div>
@@ -698,8 +756,10 @@ let pendingJoinJob = null;
         <option value="">ทุก Zone</option>
         <option value="CMI Zone AB">CMI Zone AB</option>
         <option value="CMI Zone CD">CMI Zone CD</option>
+        <option value="FNG Zone">FNG Zone</option>
         <option value="LPN Zone">LPN Zone</option>
         <option value="MSN Zone">MSN Zone</option>
+        <option value="DCN Zone">DCN Zone</option>
         <option value="Assigned Zone">Assigned Zone</option>
                                                                       </select>
       <select class="filter-select" id="r-priority" onchange="filterReport()">
@@ -887,7 +947,7 @@ function showScreen(name) {
 // ===== INIT DROPDOWNS =====
 function initDropdowns() {
   const teamSel = document.getElementById('nj-team');
-  TEAMS.forEach(t => {
+  TEAM_LIST.forEach(t => {
     const o = document.createElement('option');
     o.value = t; o.textContent = t;
     teamSel.appendChild(o);
@@ -971,8 +1031,11 @@ function updateOperatorsDisplay() { renderOperatorsDisplay(); }
 // ===== PROFILE =====
 function loadProfile() {
   const name = localStorage.getItem('wfm_name') || '';
-  const team = localStorage.getItem('wfm_team') || '';
+  let team = localStorage.getItem('wfm_team') || '';
   const zone = localStorage.getItem('wfm_zone') || '';
+  if (team && !TEAM_MEMBERS[team]) team = normTeam(team) || NAME_TEAM[name] || '';
+  if (!team && name) team = NAME_TEAM[name] || '';
+  if (team && !TEAM_MEMBERS[team]) team = '';
   if (team) {
     document.getElementById('nj-team').value = team;
     updateMemberDropdown(team);
@@ -1312,7 +1375,7 @@ function quickFilter(status) {
 // ===== ทีมว่าง =====
 function showFreeTeams() {
   const busyTeams = new Set(
-    reportData.filter(j => j.status === 'active').map(j => j.team).filter(Boolean)
+    reportData.filter(j => j.status === 'active').map(j => normTeam(j.team)).filter(Boolean)
   );
   const allTeams = Object.keys(TEAM_MEMBERS);
   const freeTeams = allTeams.filter(t => !busyTeams.has(t));
