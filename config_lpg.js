@@ -5,8 +5,8 @@ var UNIT={
   // ที่อยู่ Firebase Realtime Database ของ LPG (โปรเจกต์ rno-lpg-checkin) — ขึ้นต้น https:// ไม่มี / ปิดท้าย
   dbUrl:'https://rno-lpg-checkin-default-rtdb.asia-southeast1.firebasedatabase.app',
 
-  // ★ รหัส admin สำหรับยกเลิกการลา (ถ้าเว้นว่าง ปุ่มยกเลิกการลาจะใช้ไม่ได้) — ควรเป็นคนละรหัสกับระบบ CMI
-  adminPw:'',
+  // รหัส admin สำหรับยกเลิกการลา (ใช้รหัสเดียวกับระบบ CMI ตามที่เจ้าของระบบกำหนด) — ถ้าเว้นว่าง ปุ่มยกเลิกการลาจะใช้ไม่ได้
+  adminPw:'560225',
 
   graceMin:5,        // เผื่อเวลา (นาที) หลังเริ่มกะ ก่อนนับว่าสาย
 
