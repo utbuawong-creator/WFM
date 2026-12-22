@@ -225,7 +225,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text)}
       <div class="chart-card"><div class="chart-title">🗺️ แยกตาม Zone</div><div class="chart-wrap"><canvas id="ci-chart-zone"></canvas></div></div>
     </div>
     <div class="charts-grid">
-      <div class="chart-card"><div class="chart-title">⏱️ แยกตาม Shift</div><div class="chart-wrap"><canvas id="ci-chart-shift"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">🌅 มาเช้าบ่อย (Top 10)</div><div class="chart-wrap"><canvas id="ci-chart-early"></canvas></div><div id="ci-early-note" style="font-size:11px;color:var(--text2);margin-top:6px;line-height:1.5"></div></div>
       <div class="chart-card"><div class="chart-title">⏰ มาสายบ่อย (Top 10)</div><div class="chart-wrap"><canvas id="ci-chart-late"></canvas></div></div>
     </div>
     <div class="table-card">
@@ -398,6 +398,28 @@ function lateInfo(r){
   if(lv&&lv.period==='ครึ่งเช้า')late=false;
   return {late:late,min:d>0?Math.floor(d/60):0};
 }
+// มาเช้า = Check-in ก่อนเวลาเริ่มกะ (กะ 20:30 ใช้เวลาเริ่ม 20:30 นอกนั้น 08:30)
+function earlyInfo(r){
+  var st=String(r.shift||'').trim().startsWith('20:30')?73800:30600;
+  var s=secOf(r.time);
+  if(st===73800&&s<43200)s+=86400;
+  return s<st;
+}
+// จัดอันดับมาเช้า: สัดส่วน (วันที่มาก่อนเวลา ÷ วันที่ Check-in) · นับเฉพาะคนที่มาครบจำนวนวันขั้นต่ำของช่วงเวลา
+function earlyMinDays(period){return {today:1,week:3,month:5}[period]||5;}
+function earlyRank(list,period){
+  var minD=earlyMinDays(period),ep={};
+  list.forEach(function(r){
+    var n=r.name||'ไม่ระบุ',dk=String(r.date||''),e=ep[n]||(ep[n]={d:{}});
+    e.d[dk]=(e.d[dk]||earlyInfo(r));
+  });
+  return Object.keys(ep).map(function(n){
+    var ks=Object.keys(ep[n].d),days=ks.length,early=ks.filter(function(k){return ep[n].d[k];}).length;
+    return {name:n,days:days,early:early,pct:days?Math.round(early*100/days):0,ratio:days?early/days:0};
+  }).filter(function(x){return x.days>=minD&&x.early>0;})
+    .sort(function(a,b){return b.ratio-a.ratio||b.early-a.early||b.days-a.days;})
+    .slice(0,10);
+}
 function filterByPeriod(list,dtFn,period){
   var now=new Date(),cut;
   if(period==='today') cut=new Date(now.toDateString());
@@ -532,10 +554,12 @@ function renderCheckin(){
   list.forEach(function(r){var z=r.zone||'ไม่ระบุ';zoneMap[z]=(zoneMap[z]||0)+1;});
   mkChart('ci-chart-zone','doughnut',Object.keys(zoneMap),[{data:Object.values(zoneMap),backgroundColor:['#f47920','#8dc63f','#003087','#0891b2','#7c3aed','#e11d48','#64748b'],borderWidth:3,borderColor:'#fff'}]);
 
-  // Shift chart
-  var shiftMap={};
-  list.forEach(function(r){var s=r.shift||'ไม่ระบุ';shiftMap[s]=(shiftMap[s]||0)+1;});
-  mkChart('ci-chart-shift','bar',Object.keys(shiftMap),[{label:'คน',data:Object.values(shiftMap),backgroundColor:['#003087','#f47920','#e8001d','#0891b2'],borderRadius:5}],{plugins:{legend:{display:false}}});
+  // Early Top 10 (สัดส่วนมาก่อนเวลาเริ่มกะ)
+  var er=earlyRank(list,period);
+  mkChart('ci-chart-early','bar',er.length?er.map(function(x){return x.name;}):['ยังไม่มีข้อมูลพอ'],[{label:'% มาเช้า',data:er.length?er.map(function(x){return x.pct;}):[0],backgroundColor:'#2e7d32',borderRadius:5}],
+    {plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){var x=er[c.dataIndex];return x?x.early+' จาก '+x.days+' วัน ('+x.pct+'%)':'';}}}},scales:{y:{beginAtZero:true,max:100,ticks:{callback:function(v){return v+'%';}}}}});
+  var en=document.getElementById('ci-early-note');
+  if(en)en.textContent='นับ Check-in ก่อนเวลาเริ่มกะ ÷ จำนวนวันที่มา · แสดงเฉพาะคนที่ Check-in อย่างน้อย '+earlyMinDays(period)+' วันในช่วงที่เลือก';
 
   // Late Top 10
   var lateMap={};
