@@ -79,6 +79,14 @@ html,body{min-height:100%;font-family:'Sarabun',sans-serif;background:var(--bg);
 .toast{background:#1a2a1a;border-radius:20px;padding:10px 20px;font-size:13px;font-weight:700;color:#fff;opacity:0;transform:translateY(10px);transition:all .3s;white-space:nowrap;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateY(0)}
 .toast.ok{background:#2e7d32}.toast.err{background:#c62828}
+
+/* ── แถบปุ่มหัวหน้า: สรุปรายงานตัว (ปุ่มหลัก) + ลา + หน้าหลัก ── */
+.hdr-in{flex-wrap:wrap}
+.hdr-act{display:flex;gap:8px;width:100%;margin-top:12px}
+.hbtn{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;min-height:42px;padding:0 6px;border-radius:12px;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.18);color:#fff;font:700 13px 'Sarabun',sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+.hbtn.pri{flex:1.4 1 0;background:#fff;border-color:#fff;color:#b85710;font:800 14px 'Kanit',sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.hbtn:active{transform:translateY(2px)}
+@media(max-width:360px){.hbtn{font-size:12px;padding:0 4px}.hbtn.pri{font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -89,9 +97,10 @@ html,body{min-height:100%;font-family:'Sarabun',sans-serif;background:var(--bg);
       <div class="hdr-t">✅ Check-in</div>
       <div class="hdr-s">บันทึกเวลาเข้างาน</div>
     </div>
-    <div style="display:flex;gap:8px">
-      <button class="home-a" onclick="opLv()" style="cursor:pointer;font-family:'Sarabun',sans-serif">🏖️ ลา</button>
-      <a href="WFM_Home.html" class="home-a">🏠 หน้าหลัก</a>
+    <div class="hdr-act">
+      <button class="hbtn pri" onclick="ldDash()">📊 สรุปรายงานตัว</button>
+      <button class="hbtn" onclick="opLv()">🏖️ ลา</button>
+      <a href="WFM_Home.html" class="hbtn">🏠 หน้าหลัก</a>
     </div>
   </div>
 </div>
@@ -184,7 +193,6 @@ html,body{min-height:100%;font-family:'Sarabun',sans-serif;background:var(--bg);
 
     <button class="btn-s" id="bsb" onclick="doci()">✅ Check-in เลย!</button>
     <button class="btn-g" onclick="rst()">ล้างข้อมูล</button>
-    <button class="btn-db" onclick="ldDash()">📊 ดูสรุปรายงานตัววันนี้</button>
   </div>
 
   <!-- SUCCESS -->
